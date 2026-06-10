@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Brotherhood — A Men's Circle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ───────────────────────────────────────────
+       TOKENS
+    ─────────────────────────────────────────── */
+    :root {
+      --bg:          #080808;
+      --surface:     #0d0d0d;
+      --card:        #111111;
+      --card-hover:  #161616;
+      --gold:        #c9a84c;
+      --gold-lt:     #dbbf6a;
+      --gold-dim:    rgba(201,168,76,.1);
+      --gold-border: rgba(201,168,76,.18);
+      --text:        #f0ebe2;
+      --muted:       #6e6a65;
+      --serif:       'Cormorant Garamond', Georgia, serif;
+      --sans:        'Inter', system-ui, sans-serif;
+      --ease:        cubic-bezier(.25,.46,.45,.94);
+    }
+
+    /* ───────────────────────────────────────────
+       RESET
+    ─────────────────────────────────────────── */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-weight: 300;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; }
+    ul { list-style: none; }
+    em { font-style: italic; }
+
+    /* ───────────────────────────────────────────
+       NAV
+    ─────────────────────────────────────────── */
+    #nav {
+      position: fixed; top:0; inset-inline:0; z-index:999;
+      padding: 1.8rem 5%;
+      display: flex; align-items:center; justify-content:space-between;
+      transition: padding .4s var(--ease), background .4s, border-color .4s;
+      border-bottom: 1px solid transparent;
+    }
+    #nav.solid {
+      background: rgba(8,8,8,.94);
+      backdrop-filter: blur(28px) saturate(1.4);
+      padding: 1rem 5%;
+      border-color: var(--gold-border);
+    }
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 1.1rem; letter-spacing:.28em;
+      text-transform:uppercase; color:var(--gold);
+    }
+    .nav-links { display:flex; gap:2.5rem; align-items:center; }
+    .nav-links a {
+      font-size:.7rem; letter-spacing:.2em; text-transform:uppercase;
+      color:var(--muted); transition:color .3s;
+    }
+    .nav-links a:hover { color:var(--gold); }
+    .nav-cta {
+      border: 1px solid var(--gold);
+      padding: .45rem 1.5rem;
+      color: var(--gold) !important;
+      transition: background .3s, color .3s !important;
+    }
+    .nav-cta:hover { background:var(--gold) !important; color:var(--bg) !important; }
+
+    /* ───────────────────────────────────────────
+       HERO
+    ─────────────────────────────────────────── */
+    .hero {
+      min-height: 100svh;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      text-align:center;
+      padding: 7rem 1.5rem 5rem;
+      position:relative; overflow:hidden;
+    }
+    #fire-canvas {
+      position:absolute; inset:0;
+      width:100%; height:100%;
+      pointer-events:none;
+    }
+    .hero-content { position:relative; z-index:1; }
+
+    .hero-eyebrow {
+      display:inline-block;
+      font-size:.65rem; letter-spacing:.55em; text-transform:uppercase;
+      color:var(--gold); margin-bottom:2.25rem;
+      opacity:0; animation: slideUp .9s .2s var(--ease) both;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(5rem, 15vw, 11.5rem);
+      font-weight:300; line-height:.9; letter-spacing:-.025em;
+      margin-bottom:2.75rem;
+      opacity:0; animation: slideUp .9s .4s var(--ease) both;
+    }
+    .hero-title .line-1 { display:block; color:var(--text); }
+    .hero-title .line-2 { display:block; font-style:italic; color:var(--gold); }
+
+    .hero-sub {
+      max-width:500px; margin:0 auto 3.75rem;
+      font-size:1rem; color:var(--muted); line-height:1.9;
+      opacity:0; animation: slideUp .9s .6s var(--ease) both;
+    }
+
+    .hero-ctas {
+      display:flex; gap:1.75rem; align-items:center; justify-content:center;
+      opacity:0; animation: slideUp .9s .8s var(--ease) both;
+    }
+    .btn-fill {
+      display:inline-block;
+      background:var(--gold); color:var(--bg);
+      font-size:.72rem; font-weight:500; letter-spacing:.2em; text-transform:uppercase;
+      padding:.95rem 2.5rem;
+      transition: background .3s, transform .3s var(--ease);
+    }
+    .btn-fill:hover { background:var(--gold-lt); transform:translateY(-3px); }
+
+    .btn-outline {
+      font-size:.72rem; letter-spacing:.2em; text-transform:uppercase;
+      color:var(--text);
+      border-bottom: 1px solid rgba(240,235,226,.2);
+      padding-bottom:.1em;
+      transition: color .3s, border-color .3s;
+    }
+    .btn-outline:hover { color:var(--gold); border-color:var(--gold); }
+
+    .hero-scroll {
+      position:absolute; bottom:2.5rem; left:50%; transform:translateX(-50%);
+      display:flex; flex-direction:column; align-items:center; gap:.6rem;
+      opacity:0; animation:fadeIn 1s 1.4s ease both;
+    }
+    .hero-scroll span {
+      font-size:.6rem; letter-spacing:.38em; text-transform:uppercase; color:var(--muted);
+    }
+    .scroll-bar {
+      width:1px; height:50px;
+      background:linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2.5s 2s ease-in-out infinite;
+      transform-origin: top;
+    }
+    @keyframes scrollPulse {
+      0%   { transform:scaleY(0); opacity:0; }
+      30%  { opacity:1; }
+      70%  { transform:scaleY(1); opacity:.8; }
+      100% { transform:scaleY(1); opacity:0; }
+    }
+
+    /* ───────────────────────────────────────────
+       ABOUT
+    ─────────────────────────────────────────── */
+    .about {
+      background:var(--surface);
+      padding:9rem 5%;
+    }
+    .about-grid {
+      max-width:1100px; margin:0 auto;
+      display:grid; grid-template-columns:1fr 1fr; gap:7rem; align-items:center;
+    }
+    .eyebrow {
+      display:block;
+      font-size:.65rem; letter-spacing:.5em; text-transform:uppercase;
+      color:var(--gold); margin-bottom:1.6rem;
+    }
+    .section-title {
+      font-family:var(--serif);
+      font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+      font-weight:300; line-height:1.08; margin-bottom:2.25rem;
+    }
+    .section-title .accent { color:var(--gold); font-style:italic; }
+
+    .prose p {
+      color:var(--muted); font-size:.97rem; line-height:1.95;
+      margin-bottom:1.4rem;
+    }
+    .prose p:last-child { margin-bottom:0; }
+    .prose strong { color:var(--text); font-weight:400; }
+
+    .stats-quad {
+      display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;
+    }
+    .stat-box {
+      background:var(--card); border:1px solid var(--gold-border);
+      padding:2.5rem 2rem; text-align:center;
+      transition: border-color .3s;
+    }
+    .stat-box:hover { border-color:rgba(201,168,76,.4); }
+    .stat-num {
+      display:block;
+      font-family:var(--serif); font-size:3.8rem;
+      color:var(--gold); line-height:1; margin-bottom:.5rem;
+    }
+    .stat-lbl {
+      font-size:.67rem; letter-spacing:.2em;
+      text-transform:uppercase; color:var(--muted);
+    }
+
+    /* ───────────────────────────────────────────
+       AVAILABILITY BANNER
+    ─────────────────────────────────────────── */
+    .avail {
+      padding:5.5rem 5%; text-align:center;
+      background: linear-gradient(135deg,
+        rgba(201,168,76,.07) 0%,
+        rgba(139,58,42,.04) 100%);
+      border-top:1px solid var(--gold-border);
+      border-bottom:1px solid var(--gold-border);
+    }
+    .avail-badge {
+      display:inline-flex; align-items:center; gap:.8rem;
+      border:1px solid var(--gold);
+      padding:.5rem 1.6rem; margin-bottom:2rem;
+      font-size:.68rem; letter-spacing:.22em; text-transform:uppercase; color:var(--gold);
+    }
+    .pulse-dot {
+      width:7px; height:7px; border-radius:50%;
+      background:var(--gold);
+      animation:pulse 2s ease infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.35;transform:scale(.6)} }
+
+    .avail h2 {
+      font-family:var(--serif);
+      font-size:clamp(2rem,4.5vw,3.2rem); font-weight:300; margin-bottom:1.25rem;
+    }
+    .avail p {
+      color:var(--muted); max-width:520px; margin:0 auto 2.75rem;
+      font-size:.97rem; line-height:1.9;
+    }
+    .avail .highlight { color:var(--gold); font-style:normal; }
+
+    /* ───────────────────────────────────────────
+       FIT
+    ─────────────────────────────────────────── */
+    .fit { padding:9rem 5%; background:var(--bg); }
+    .fit-grid {
+      max-width:1100px; margin:0 auto;
+      display:grid; grid-template-columns:1fr 1.5fr; gap:6rem; align-items:start;
+    }
+    .fit-sticky { position:sticky; top:9rem; }
+    .fit-intro {
+      color:var(--muted); font-size:.97rem; line-height:1.95; margin-top:1.75rem;
+    }
+
+    .fit-list { margin-top:0; display:flex; flex-direction:column; gap:1rem; }
+    .fit-item {
+      display:flex; gap:1.5rem; align-items:flex-start;
+      padding:1.6rem;
+      background:var(--card); border:1px solid var(--gold-border);
+      transition: border-color .3s, background .3s;
+    }
+    .fit-item:hover { border-color:rgba(201,168,76,.45); background:var(--card-hover); }
+    .fit-mark { color:var(--gold); font-size:.9rem; line-height:1.7; flex-shrink:0; }
+    .fit-item p { color:var(--muted); font-size:.92rem; line-height:1.8; }
+    .fit-item strong { color:var(--text); font-weight:400; display:block; margin-bottom:.2rem; }
+
+    /* ───────────────────────────────────────────
+       RHYTHM
+    ─────────────────────────────────────────── */
+    .rhythm { padding:9rem 5%; background:var(--surface); }
+    .rhythm-inner { max-width:1100px; margin:0 auto; }
+    .trio {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-top:3.5rem;
+    }
+    .trio-card {
+      background:var(--card); border:1px solid var(--gold-border);
+      padding:2.75rem; position:relative; overflow:hidden;
+      transition: transform .35s var(--ease), border-color .35s;
+    }
+    .trio-card:hover { transform:translateY(-6px); border-color:rgba(201,168,76,.4); }
+    .trio-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background:linear-gradient(90deg, var(--gold), transparent);
+    }
+    .trio-num {
+      font-family:var(--serif); font-size:3.5rem;
+      color:rgba(201,168,76,.1); line-height:1; margin-bottom:1.5rem;
+    }
+    .trio-card h3 {
+      font-family:var(--serif); font-size:1.45rem; font-weight:400;
+      margin-bottom:1rem; color:var(--text);
+    }
+    .trio-card p { color:var(--muted); font-size:.9rem; line-height:1.9; }
+
+    /* ───────────────────────────────────────────
+       AGREEMENTS
+    ─────────────────────────────────────────── */
+    .agreements { padding:9rem 5%; background:var(--bg); }
+    .agreements-inner { max-width:1100px; margin:0 auto; }
+    .ag-grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:1px; background:var(--gold-border);
+      border:1px solid var(--gold-border);
+      margin-top:3.5rem;
+    }
+    .ag-cell {
+      background:var(--bg); padding:2.6rem;
+      transition:background .3s;
+    }
+    .ag-cell:hover { background:var(--card); }
+    .ag-icon { font-size:1.4rem; display:block; margin-bottom:1.2rem; line-height:1; }
+    .ag-cell h3 {
+      font-family:var(--serif); font-size:1.2rem; font-weight:400;
+      color:var(--text); margin-bottom:.7rem;
+    }
+    .ag-cell p { color:var(--muted); font-size:.87rem; line-height:1.8; }
+
+    /* ───────────────────────────────────────────
+       SPIRIT
+    ─────────────────────────────────────────── */
+    .spirit { padding:9rem 5%; background:var(--surface); text-align:center; }
+    .spirit-inner { max-width:1100px; margin:0 auto; }
+    .spirit-row {
+      display:grid; grid-template-columns:repeat(5,1fr);
+      gap:2rem; margin-top:4.5rem;
+    }
+    .sp {
+      display:flex; flex-direction:column;
+      align-items:center; gap:1.1rem;
+    }
+    .sp-ring {
+      width:74px; height:74px; border-radius:50%;
+      border:1px solid var(--gold); background:var(--gold-dim);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.6rem;
+      transition: background .3s, transform .3s var(--ease);
+    }
+    .sp:hover .sp-ring { background:rgba(201,168,76,.22); transform:scale(1.1); }
+    .sp h3 { font-family:var(--serif); font-size:1rem; color:var(--text); }
+    .sp p { font-size:.77rem; color:var(--muted); line-height:1.65; }
+
+    /* ───────────────────────────────────────────
+       UPCOMING CYCLE
+    ─────────────────────────────────────────── */
+    .cycle { padding:9rem 5%; background:var(--bg); }
+    .cycle-inner { max-width:1100px; margin:0 auto; }
+    .cycle-banner {
+      display:flex; align-items:center; justify-content:space-between; gap:2rem;
+      background:linear-gradient(135deg,rgba(201,168,76,.08),rgba(139,58,42,.05));
+      border:1px solid var(--gold-border);
+      padding:3rem 3.5rem; margin-bottom:3rem;
+    }
+    .cycle-date h3 {
+      font-family:var(--serif); font-size:2.4rem; color:var(--gold);
+      margin-bottom:.3rem;
+    }
+    .cycle-date p { color:var(--muted); font-size:.88rem; }
+    .cycle-meta { text-align:right; }
+    .cycle-meta p { color:var(--muted); font-size:.88rem; margin-bottom:.3rem; }
+    .cycle-meta strong { color:var(--text); font-weight:400; }
+
+    .topic-cols {
+      display:grid; grid-template-columns:1fr 1fr; gap:3rem;
+    }
+    .topic-col h4 {
+      font-size:.65rem; letter-spacing:.3em; text-transform:uppercase;
+      color:var(--muted); margin-bottom:1.5rem;
+    }
+    .topic-col li {
+      display:flex; align-items:center; gap:1rem;
+      padding:.95rem 0; border-bottom:1px solid var(--gold-border);
+      color:var(--text); font-size:.95rem;
+    }
+    .topic-col li::before {
+      content:''; width:5px; height:5px; border-radius:50%;
+      background:var(--gold); flex-shrink:0;
+    }
+
+    /* ───────────────────────────────────────────
+       MEMBERS
+    ─────────────────────────────────────────── */
+    .members { padding:9rem 5%; background:var(--surface); }
+    .members-inner { max-width:1100px; margin:0 auto; }
+    .members-grid {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:1.5rem; margin-top:3.5rem;
+    }
+    .m-card {
+      background:var(--card); border:1px solid var(--gold-border);
+      padding:2.75rem; position:relative; overflow:hidden;
+      transition: transform .4s var(--ease), border-color .4s;
+    }
+    .m-card::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+      background:linear-gradient(90deg,var(--gold),transparent);
+      transform:scaleX(0); transform-origin:left;
+      transition:transform .5s var(--ease);
+    }
+    .m-card:hover { transform:translateY(-7px); border-color:rgba(201,168,76,.38); }
+    .m-card:hover::after { transform:scaleX(1); }
+    .m-header { display:flex; align-items:center; gap:1.25rem; margin-bottom:1.6rem; }
+    .m-avatar {
+      width:56px; height:56px; border-radius:50%;
+      background:var(--gold-dim); border:1px solid var(--gold);
+      display:flex; align-items:center; justify-content:center;
+      font-family:var(--serif); font-size:1.45rem; color:var(--gold);
+      flex-shrink:0; overflow:hidden;
+    }
+    .m-avatar img {
+      width:100%; height:100%;
+      object-fit:cover; border-radius:50%;
+    }
+    .m-name { font-family:var(--serif); font-size:1.75rem; font-weight:400; line-height:1.1; }
+    .m-role {
+      font-size:.65rem; letter-spacing:.2em; text-transform:uppercase;
+      color:var(--gold); margin-top:.2rem;
+    }
+    .m-bio { color:var(--muted); font-size:.9rem; line-height:1.95; }
+
+    /* ───────────────────────────────────────────
+       APPLY
+    ─────────────────────────────────────────── */
+    .apply {
+      padding:10rem 5%; background:var(--bg);
+      text-align:center; position:relative; overflow:hidden;
+    }
+    .apply::before {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(ellipse 80% 55% at 50% 50%,
+        rgba(201,168,76,.065), transparent 70%);
+    }
+    .apply-inner { position:relative; z-index:1; max-width:600px; margin:0 auto; }
+    .apply h2 {
+      font-family:var(--serif);
+      font-size:clamp(2.5rem,5.5vw,4.2rem); font-weight:300;
+      margin-bottom:1.5rem; line-height:1.08;
+    }
+    .apply p {
+      color:var(--muted); margin-bottom:3.25rem;
+      font-size:.97rem; line-height:1.9;
+    }
+    .apply-note {
+      margin-top:2rem !important;
+      font-size:.8rem !important; color:rgba(110,106,101,.6) !important;
+    }
+
+    /* ───────────────────────────────────────────
+       FOOTER
+    ─────────────────────────────────────────── */
+    footer {
+      background:var(--surface);
+      border-top:1px solid var(--gold-border);
+      padding:4rem 5%; text-align:center;
+    }
+    .foot-logo {
+      font-family:var(--serif); font-size:2rem;
+      color:var(--gold); letter-spacing:.12em; margin-bottom:.4rem;
+    }
+    .foot-sub {
+      font-size:.65rem; letter-spacing:.35em; text-transform:uppercase;
+      color:var(--muted); margin-bottom:2.5rem;
+    }
+    .foot-rule {
+      width:44px; border:none; border-top:1px solid var(--gold-border);
+      margin:0 auto 2.5rem;
+    }
+    .foot-copy { font-size:.7rem; color:rgba(110,106,101,.38); }
+
+    /* ───────────────────────────────────────────
+       SCROLL REVEAL
+    ─────────────────────────────────────────── */
+    .reveal {
+      opacity:0; transform:translateY(30px);
+      transition: opacity .9s var(--ease), transform .9s var(--ease);
+    }
+    .reveal.vis { opacity:1; transform:none; }
+    .d1 { transition-delay:.1s; }
+    .d2 { transition-delay:.2s; }
+    .d3 { transition-delay:.3s; }
+    .d4 { transition-delay:.4s; }
+    .d5 { transition-delay:.5s; }
+    .d6 { transition-delay:.6s; }
+
+    /* ───────────────────────────────────────────
+       KEYFRAMES
+    ─────────────────────────────────────────── */
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(26px); }
+      to   { opacity:1; transform:none; }
+    }
+    @keyframes fadeIn {
+      from { opacity:0; } to { opacity:1; }
+    }
+
+    /* ───────────────────────────────────────────
+       RESPONSIVE
+    ─────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .about-grid  { grid-template-columns:1fr; gap:4rem; }
+      .fit-grid    { grid-template-columns:1fr; gap:3.5rem; }
+      .fit-sticky  { position:static; }
+      .trio        { grid-template-columns:1fr 1fr; }
+      .spirit-row  { grid-template-columns:repeat(3,1fr); }
+      .ag-grid     { grid-template-columns:1fr 1fr; }
+      .members-grid{ grid-template-columns:1fr; }
+      .topic-cols  { grid-template-columns:1fr; gap:2rem; }
+      .cycle-banner{ flex-direction:column; text-align:center; }
+      .cycle-meta  { text-align:center; }
+      #nav { padding:1.25rem 5%; }
+      .nav-links { display:none; }
+    }
+    @media (max-width: 600px) {
+      .trio        { grid-template-columns:1fr; }
+      .ag-grid     { grid-template-columns:1fr; }
+      .spirit-row  { grid-template-columns:repeat(2,1fr); }
+      .stats-quad  { grid-template-columns:1fr 1fr; }
+      .hero-ctas   { flex-direction:column; gap:1.25rem; }
+      section, .about, .fit, .rhythm, .agreements, .spirit,
+      .cycle, .members, .apply { padding-block:6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav id="nav">
+  <a href="#home" class="nav-logo">The Brotherhood</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#fit">Are You a Fit</a></li>
+    <li><a href="#agreements">Agreements</a></li>
+    <li><a href="#members">Members</a></li>
+    <li><a href="#apply" class="nav-cta">Apply</a></li>
+  </ul>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section class="hero" id="home">
+  <canvas id="fire-canvas"></canvas>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Invitation-only &nbsp;·&nbsp; Men's Circle &nbsp;·&nbsp; Est. 2024</p>
+    <h1 class="hero-title">
+      <span class="line-1">The</span>
+      <span class="line-2">Brotherhood</span>
+    </h1>
+    <p class="hero-sub">
+      A closed, committed space where men come together to hold each other accountable,
+      witness each other with depth, and grow side by side.
+    </p>
+    <div class="hero-ctas">
+      <a href="#apply" class="btn-fill">Apply for a Spot</a>
+      <a href="#about" class="btn-outline">Learn More</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-bar"></div>
+  </div>
+</section>
+
+<!-- ─── ABOUT ─── -->
+<section class="about" id="about">
+  <div class="about-grid">
+    <div class="prose reveal">
+      <span class="eyebrow">About</span>
+      <h2 class="section-title">Built on truth,<br><span class="accent">fuelled by trust</span></h2>
+      <p>
+        The Brotherhood began in mid-2024 with the intention of creating a <strong>consistent, committed space</strong>
+        for our collective growth. We organize ourselves in 6-month cycles — and so far, we've completed three full cycles together.
+      </p>
+      <p>
+        When you join a cycle, you're in it for the full six months.
+        <strong>This commitment is what makes the container strong and trustworthy.</strong>
+      </p>
+      <p>
+        At the end of each cycle, we pause, reflect on what we've built, and each man decides
+        whether to recommit for the next round. This rhythm keeps the group alive, intentional, and evolving.
+      </p>
+      <p>
+        We are not here for small talk. We are here to be real — to share what's true,
+        to challenge each other with care, and to support one another into action.
+      </p>
+    </div>
+    <div class="stats-quad reveal d2">
+      <div class="stat-box">
+        <span class="stat-num">3</span>
+        <span class="stat-lbl">Cycles Completed</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">90</span>
+        <span class="stat-lbl">Minutes Per Circle</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">2wk</span>
+        <span class="stat-lbl">Meeting Rhythm</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">6mo</span>
+        <span class="stat-lbl">Commitment Cycle</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── AVAILABILITY ─── -->
+<div class="avail" id="avail">
+  <div class="avail-badge">
+    <span class="pulse-dot"></span>
+    Limited Spots Available
+  </div>
+  <h2>We Have <em>Spots Available</em></h2>
+  <p>
+    For our next cycle, we have the capacity to accept
+    <span class="highlight">2–3 more men</span> into our brotherhood.
+    No money is involved — but we do expect your full commitment and presence at every circle.
+  </p>
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLSc2_NW_NjUWpUQLujBsN7P2FytMwr4NsJpW7s4JE7_aQHc-6Q/viewform?usp=dialog" target="_blank" rel="noopener" class="btn-fill">Apply Now</a>
+</div>
+
+<!-- ─── FIT ─── -->
+<section class="fit" id="fit">
+  <div class="fit-grid">
+    <div class="fit-sticky reveal">
+      <span class="eyebrow">Are You a Fit?</span>
+      <h2 class="section-title">This is not a<br><span class="accent">casual hangout</span></h2>
+      <p class="fit-intro">
+        The Brotherhood isn't for everyone. It's a committed space where we show up
+        for ourselves and each other with honesty, presence, and accountability.
+        <br><br>
+        If this resonates, you'll likely find the Brotherhood to be a powerful container for your journey.
+      </p>
+    </div>
+    <ul class="fit-list">
+      <li class="fit-item reveal d1">
+        <span class="fit-mark">◆</span>
+        <p><strong>Speak Your Truth</strong>
+          Willing to take full ownership of your words and actions — no hiding behind comfort.</p>
+      </li>
+      <li class="fit-item reveal d2">
+        <span class="fit-mark">◆</span>
+        <p><strong>Show Up Fully</strong>
+          On time, camera on, sober, and present — every single time. Presence is commitment made visible.</p>
+      </li>
+      <li class="fit-item reveal d3">
+        <span class="fit-mark">◆</span>
+        <p><strong>Listen Deeply</strong>
+          Ask for consent before advising. Respect the confidentiality of everything shared in the circle.</p>
+      </li>
+      <li class="fit-item reveal d4">
+        <span class="fit-mark">◆</span>
+        <p><strong>Value Accountability</strong>
+          Turn insights into action and follow through. Report back to your brothers what changed.</p>
+      </li>
+      <li class="fit-item reveal d5">
+        <span class="fit-mark">◆</span>
+        <p><strong>Welcome the Challenge</strong>
+          Ready to be stretched with care and supported into growth — not coddled or flattered.</p>
+      </li>
+      <li class="fit-item reveal d6">
+        <span class="fit-mark">◆</span>
+        <p><strong>Come With Humility</strong>
+          Curiosity and a genuine desire to learn and evolve — because the journey never ends.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ─── RHYTHM ─── -->
+<section class="rhythm" id="rhythm">
+  <div class="rhythm-inner">
+    <div class="reveal">
+      <span class="eyebrow">Rhythm &amp; Commitment</span>
+      <h2 class="section-title">How we <span class="accent">show up</span></h2>
+    </div>
+    <div class="trio">
+      <div class="trio-card reveal d1">
+        <div class="trio-num">01</div>
+        <h3>Meeting Rhythm</h3>
+        <p>We meet every two weeks on a Wednesday via Google Meet. Each session lasts 90 minutes. Wednesday AM in the Americas, PM in Europe — the exact time depends on your timezone.</p>
+      </div>
+      <div class="trio-card reveal d2">
+        <div class="trio-num">02</div>
+        <h3>Full Commitment</h3>
+        <p>When you commit, you commit for a full 6-month cycle. Consistency is what makes this space powerful. Show up on time, present, and fully engaged — every time. Your presence strengthens the group.</p>
+      </div>
+      <div class="trio-card reveal d3">
+        <div class="trio-num">03</div>
+        <h3>Between Circles</h3>
+        <p>Between meetings we support each other via our WhatsApp group. Between cycles, we pause, reflect, and each man decides independently whether to recommit for another round.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── AGREEMENTS ─── -->
+<section class="agreements" id="agreements">
+  <div class="agreements-inner">
+    <div class="reveal">
+      <span class="eyebrow">Group Agreements</span>
+      <h2 class="section-title">Protecting the <span class="accent">container</span></h2>
+    </div>
+    <div class="ag-grid reveal d1">
+      <div class="ag-cell">
+        <span class="ag-icon">🔒</span>
+        <h3>Confidentiality</h3>
+        <p>What's shared in circle stays in circle. The container only holds if trust is absolute and unconditional.</p>
+      </div>
+      <div class="ag-cell">
+        <span class="ag-icon">🎯</span>
+        <h3>Presence</h3>
+        <p>Show up fully, listen deeply, speak honestly. No multitasking, no half-attention — your brothers deserve all of you.</p>
+      </div>
+      <div class="ag-cell">
+        <span class="ag-icon">⚖️</span>
+        <h3>Responsibility</h3>
+        <p>Take full ownership over your experience and triggers. No victim stance — you are the author of your story.</p>
+      </div>
+      <div class="ag-cell">
+        <span class="ag-icon">✦</span>
+        <h3>Precision</h3>
+        <p>Be sharp and precise with your words. Respect everyone's time and the collective energy of the circle.</p>
+      </div>
+      <div class="ag-cell">
+        <span class="ag-icon">🔄</span>
+        <h3>Accountability</h3>
+        <p>Turn insights into action and report back. Your growth is witnessed and held by your brothers.</p>
+      </div>
+      <div class="ag-cell">
+        <span class="ag-icon">🤝</span>
+        <h3>Integrity</h3>
+        <p>Keep your word, honor boundaries, no gossip. Respect and integrity are the bedrock of brotherhood.</p>
+      </div>
+      <div class="ag-cell">
+        <span class="ag-icon">↗</span>
+        <h3>Direct Resolution</h3>
+        <p>Bring issues straight to the man involved. No triangulation — use group support only if truly needed.</p>
+      </div>
+      <div class="ag-cell">
+        <span class="ag-icon">🕯️</span>
+        <h3>Sober Space</h3>
+        <p>No substances. Phones off or silent. No recordings. This space is sacred — protect it accordingly.</p>
+      </div>
+      <div class="ag-cell">
+        <span class="ag-icon">🔥</span>
+        <h3>Consistency</h3>
+        <p>Honor the time and process. Your commitment strengthens the group — and your absence weakens it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SPIRIT ─── -->
+<section class="spirit" id="spirit">
+  <div class="spirit-inner">
+    <div class="reveal">
+      <span class="eyebrow">The Brotherhood Spirit</span>
+      <h2 class="section-title">The <span class="accent">living</span> values</h2>
+    </div>
+    <div class="spirit-row reveal d1">
+      <div class="sp">
+        <div class="sp-ring">👂</div>
+        <h3>Deep Listening</h3>
+        <p>Words from the heart must be heard from the heart — a sacred practice.</p>
+      </div>
+      <div class="sp">
+        <div class="sp-ring">🔥</div>
+        <h3>Firekeepers</h3>
+        <p>We are all responsible for keeping the fire of our brotherhood burning bright.</p>
+      </div>
+      <div class="sp">
+        <div class="sp-ring">🌿</div>
+        <h3>The Body</h3>
+        <p>Always returning to felt sense and embodied listening as our guide.</p>
+      </div>
+      <div class="sp">
+        <div class="sp-ring">💎</div>
+        <h3>Vulnerability</h3>
+        <p>Daring to open what lies behind appearances. Strength through truth.</p>
+      </div>
+      <div class="sp">
+        <div class="sp-ring">🤲</div>
+        <h3>Sponsorship</h3>
+        <p>Any brother who invites another commits to walking alongside him in integration.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── UPCOMING CYCLE ─── -->
+<section class="cycle" id="cycle">
+  <div class="cycle-inner">
+    <div class="reveal">
+      <span class="eyebrow">Upcoming Cycle</span>
+      <h2 class="section-title">The next <span class="accent">chapter</span></h2>
+    </div>
+    <div class="cycle-banner reveal d1">
+      <div class="cycle-date">
+        <h3>June / July 2026</h3>
+        <p>Next cycle start date</p>
+      </div>
+      <div class="cycle-meta">
+        <p><strong>11:00 AM EST</strong> &nbsp;·&nbsp; 4:00 PM WET</p>
+        <p>90-minute calls &nbsp;·&nbsp; Every two weeks</p>
+        <p>Platform: <strong>Google Meet</strong></p>
+      </div>
+    </div>
+    <div class="topic-cols reveal d2">
+      <div class="topic-col">
+        <h4>Planned Topics</h4>
+        <ul>
+          <li>Masculine Power</li>
+          <li>Sexual Energy</li>
+          <li>Relationships</li>
+          <li>Money &amp; Wealth</li>
+          <li>Initiations &amp; Manhood</li>
+          <li>ICE CREAM!!!</li>
+        </ul>
+      </div>
+      <div class="topic-col">
+        <h4>Previous Cycle Topics</h4>
+        <ul>
+          <li>Sexual Energy</li>
+          <li>Father Archetype</li>
+          <li>Rage / Anger</li>
+          <li>Planting Seeds &amp; Growing Trees</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── MEMBERS ─── -->
+<section class="members" id="members">
+  <div class="members-inner">
+    <div class="reveal">
+      <span class="eyebrow">Core Members</span>
+      <h2 class="section-title">The men <span class="accent">holding</span><br>the circle</h2>
+    </div>
+    <div class="members-grid">
+
+      <div class="m-card reveal d1">
+        <div class="m-header">
+          <div class="m-avatar"><img src="Vilius.jpeg" alt="Vilius"></div>
+          <div>
+            <div class="m-name">Vilius</div>
+            <div class="m-role">Human Design Guide · Soon-to-be Teacher</div>
+          </div>
+        </div>
+        <p class="m-bio">
+          I consider myself a wonderer, always seeking for uniqueness and purpose. In this pursuit I usually get stuck in my mind, which is energy consuming, so at this moment I get out of it by exercising more and being involved in communities like Brotherhood. In few month I will start to work at school as a math teacher which really excites me and gives that sweet purpose and to share my wisdom with children. I take great pride in that as well as responsibility for building values and being a role model.<br><br>
+          In Brotherhood I share insights about the group through the lens of Human Design, which is my passion and a roadmap in life. Also, holding space and asking questions is my superpowers. What superpower you carry within you and would like to share in our group?
+        </p>
+      </div>
+
+      <div class="m-card reveal d2">
+        <div class="m-header">
+          <div class="m-avatar"><img src="Tom.webp" alt="Tom"></div>
+          <div>
+            <div class="m-name">Tom</div>
+            <div class="m-role">Co-creator, Soul Embodiment</div>
+          </div>
+        </div>
+        <p class="m-bio">
+          Hi, I'm Tom.<br><br>
+          I'm currently building The Essence Way — a coaching path devoted to helping people return to their essence, reconnect with their truth, and live with more clarity, freedom, and sovereignty.<br><br>
+          My work brings together soul retrieval, embodiment, mindset work, shadow work, and deep inner processes. I support people in moving through the energetic, physical, mental, and emotional layers that keep them disconnected from who they truly are.<br><br>
+          Over the past years, I've explored many healing paths, ceremonies, and modalities. Now I feel like I'm waking up from my awakening — coming back to simplicity, nature, brotherhood, music, passion, and a more rooted way of living.<br><br>
+          I'm a nature lover, motorcycle adventurer, fire spinner, and someone who feels most alive on the road, around the fire, in honest conversations, and in spaces where people can be real.<br><br>
+          I'm currently in Portugal, with a pull toward Central and Latin America soon. I'm excited to see where the road leads, who knows I'll meet you somewhere along the way.
+        </p>
+      </div>
+
+      <div class="m-card reveal d3">
+        <div class="m-header">
+          <div class="m-avatar"><img src="Sergio.webp" alt="Sergio"></div>
+          <div>
+            <div class="m-name">Sergio</div>
+            <div class="m-role">Heart Guide · Space Holder</div>
+          </div>
+        </div>
+        <p class="m-bio">
+          Heart guide, space holder, and emotional alchemist based in Spain. Sergio supports people
+          in reconnecting with their true essence — releasing what blocks their light and returning
+          to the wisdom of the heart. His path through sacred medicine, emotional work, and presence
+          has taught him that the heart not only feels, it leads.
+        </p>
+      </div>
+
+      <div class="m-card reveal d4">
+        <div class="m-header">
+          <div class="m-avatar"><img src="Niko.webp" alt="Niko"></div>
+          <div>
+            <div class="m-name">Niko</div>
+            <div class="m-role">Coach · DJ · Musician · Medellín</div>
+          </div>
+        </div>
+        <p class="m-bio">
+          Transformational coach, DJ, musician, yoga &amp; qi gong instructor. Niko is passionate
+          about movement, music, and meditation — and loves holding space for transformation,
+          connection, and celebration. Based in Medellín, Colombia, he hosts regular events and
+          curates the yearly Medellín Ecstatic Dance Festival.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── APPLY ─── -->
+<section class="apply" id="apply">
+  <div class="apply-inner">
+    <div class="reveal">
+      <span class="eyebrow">Apply</span>
+      <h2>Ready to <em>walk the path</em><br>with us?</h2>
+      <p>
+        If what you've read resonates — if you feel the pull — reach out.
+        We'll have a conversation and see if the fit is right.
+        No money exchanged. Just commitment.
+      </p>
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSc2_NW_NjUWpUQLujBsN7P2FytMwr4NsJpW7s4JE7_aQHc-6Q/viewform?usp=dialog" target="_blank" rel="noopener" class="btn-fill">
+        Send Your Interest
+      </a>
+      <p class="apply-note">
+        Invitation-only. We review every message and respond personally.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="foot-logo">The Brotherhood</div>
+  <div class="foot-sub">A men's circle &nbsp;·&nbsp; Invitation only &nbsp;·&nbsp; Est. 2024</div>
+  <hr class="foot-rule">
+  <div class="foot-copy">© 2026 The Brotherhood. All rights reserved.</div>
+</footer>
+
+
+<script>
+/* ─── NAV ON SCROLL ─── */
+const nav = document.getElementById('nav');
+const onScroll = () => nav.classList.toggle('solid', window.scrollY > 70);
+window.addEventListener('scroll', onScroll, { passive: true });
+
+/* ─── FIRE PARTICLE CANVAS ─── */
+(function () {
+  const canvas = document.getElementById('fire-canvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, pts = [];
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  class Ember {
+    constructor() { this.reset(true); }
+    reset(init) {
+      // Spawn across bottom-center zone
+      this.x    = W * (0.2 + Math.random() * 0.6);
+      this.y    = init ? H * Math.random() : H * (0.75 + Math.random() * 0.25);
+      this.vx   = (Math.random() - 0.5) * 0.7;
+      this.vy   = -(0.8 + Math.random() * 2.2);
+      this.r    = 0.8 + Math.random() * 2.2;
+      this.life = 0;
+      this.max  = 70 + Math.random() * 100;
+      this.wave = Math.random() * Math.PI * 2;
+    }
+    tick() {
+      this.x += this.vx + Math.sin(this.life * 0.06 + this.wave) * 0.45;
+      this.y += this.vy;
+      this.vy -= 0.01; // slight acceleration upward
+      this.life++;
+      if (this.life > this.max) this.reset(false);
+    }
+    draw() {
+      const t    = this.life / this.max;
+      const fade = t < 0.15 ? t / 0.15 : t > 0.65 ? 1 - (t - 0.65) / 0.35 : 1;
+      const a    = fade * 0.4;
+      // Gold → amber → red fade
+      const r = Math.round(201 + 50  * (1 - t));
+      const g = Math.round(168 * (1 - t * 0.6));
+      const b = Math.round(76  * (1 - t));
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r * (1 - t * 0.4), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
+      ctx.fill();
+    }
+  }
+
+  // Stagger initial positions
+  for (let i = 0; i < 140; i++) {
+    const e = new Ember();
+    e.life = Math.floor(Math.random() * e.max);
+    pts.push(e);
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    pts.forEach(p => { p.tick(); p.draw(); });
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ─── SCROLL REVEAL ─── */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver(
+  entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); }),
+  { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
+);
+revealEls.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
